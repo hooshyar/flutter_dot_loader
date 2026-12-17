@@ -284,6 +284,38 @@ void main() {
       expect(glyph.every((row) => row == '00000'), isTrue);
     });
 
+    test('mutating a known glyph copy leaves reads and encoding intact', () {
+      final expectedGlyph = MatrixText.getChar('A').toList();
+      final expectedGrid = MatrixText.encode('Aa');
+
+      MatrixText.getChar('a')
+        ..[0] = '00000'
+        ..add('11111');
+
+      expect(MatrixText.getChar('a'), expectedGlyph);
+      expect(MatrixText.getChar('A'), expectedGlyph);
+      expect(MatrixText.encode('Aa'), expectedGrid);
+    });
+
+    test(
+      'mutating a fallback copy leaves blank glyphs and encoding intact',
+      () {
+        const unknown = '\u2603';
+        MatrixText.getChar(unknown)
+          ..[0] = '11111'
+          ..add('11111');
+
+        final blankGlyph = List.filled(7, '00000');
+        expect(MatrixText.getChar(unknown), blankGlyph);
+        expect(MatrixText.getChar('\t'), blankGlyph);
+        expect(MatrixText.getChar(' '), blankGlyph);
+        expect(
+          MatrixText.encode('$unknown\t '),
+          List.generate(7, (_) => List.filled(17, 0)),
+        );
+      },
+    );
+
     test('scrolling callback returns a function and handles empty text', () {
       final cb = MatrixText.scrolling('');
       expect(cb(0, 0, 0.0), 0.0);

@@ -99,9 +99,11 @@ class MatrixText {
   /// Useful for validating user-supplied strings before encoding.
   static Set<String> get supportedCharacters => _fontMap.keys.toSet();
 
-  /// Returns the 5x7 binary string representation of a character.
+  /// Returns a mutable copy of the 5x7 binary string representation of a character.
   /// If the character is not supported, it returns a blank 5x7 space.
-  static List<String> getChar(String c) {
+  static List<String> getChar(String c) => List<String>.of(_lookupGlyph(c));
+
+  static List<String> _lookupGlyph(String c) {
     return _fontMap[c.toUpperCase()] ?? _fontMap[' ']!;
   }
 
@@ -115,7 +117,7 @@ class MatrixText {
     List<List<int>> grid = List.generate(7, (_) => []);
 
     for (int i = 0; i < text.length; i++) {
-      final charGrid = getChar(text[i]);
+      final charGrid = _lookupGlyph(text[i]);
       for (int r = 0; r < 7; r++) {
         for (int c = 0; c < 5; c++) {
           grid[r].add(charGrid[r][c] == '1' ? 1 : 0);
